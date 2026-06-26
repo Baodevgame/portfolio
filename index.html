@@ -517,14 +517,13 @@
           form.reset();
 
       }).catch(function (error) {
+          console.error("EmailJS Error:", error);
 
           formMsg.style.display = "block";
           formMsg.style.background = "rgba(255,0,0,.1)";
           formMsg.style.color = "#ff6666";
-          formMsg.innerHTML = "❌ Failed to send message.";
-
-          console.log(error);
-      });
+          formMsg.innerHTML = "❌ " + (error.text || error.message || JSON.stringify(error));
+});
 
   });
   </script>
