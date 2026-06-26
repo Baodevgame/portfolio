@@ -487,14 +487,46 @@
   }, { threshold: 0.15 });
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-  const form = document.getElementById('contactForm');
-  const formMsg = document.getElementById('formMsg');
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    formMsg.style.display = 'block';
-    form.reset();
-    setTimeout(() => formMsg.style.display = 'none', 4500);
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <script>
+  emailjs.init("tkHsPoCDWLnlS19J-");
+
+  const form = document.getElementById("contactForm");
+  const formMsg = document.getElementById("formMsg");
+
+  form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      emailjs.send(
+          "service_kr1xfcm",
+          "template_v60efnr",
+          {
+              from_name: document.getElementById("name").value,
+              from_email: document.getElementById("email").value,
+              message: document.getElementById("message").value
+          }
+      ).then(function () {
+
+          formMsg.style.display = "block";
+          formMsg.style.background = "rgba(52,211,153,.1)";
+          formMsg.style.color = "#34d399";
+          formMsg.innerHTML = "✅ Message sent successfully!";
+
+          form.reset();
+
+      }).catch(function (error) {
+
+          formMsg.style.display = "block";
+          formMsg.style.background = "rgba(255,0,0,.1)";
+          formMsg.style.color = "#ff6666";
+          formMsg.innerHTML = "❌ Failed to send message.";
+
+          console.log(error);
+      });
+
   });
-</script>
+  </script>
 </body>
 </html>
