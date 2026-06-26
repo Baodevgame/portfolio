@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Xenos | Game Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b0c10;
+    --bg-2: #111319;
+    --surface: #15181f;
+    --card: #181b23;
+    --card-hover: #1d212b;
+    --border: rgba(255, 255, 255, 0.07);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --amber: #f5a524;
+    --amber-soft: rgba(245, 165, 36, 0.10);
+    --accent: #5eead4;
+    --text: #f4f5f7;
+    --muted: #8b909c;
+    --radius: 16px;
+    --font-display: "Space Grotesk", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-display);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(245,165,36,0.08), transparent 38%),
+      radial-gradient(circle at 88% 85%, rgba(94,234,212,0.05), transparent 40%),
+      linear-gradient(180deg, var(--bg-2), var(--bg));
+  }
+  body::after {
+    content: "";
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(circle at 50% 25%, black, transparent 78%);
+  }
+
+  a { color: inherit; text-decoration: none; }
+  .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .mono { font-family: var(--font-mono); }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(11,12,16,0.72);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+  .logo { font-weight: 700; font-size: 1.2rem; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
+  .logo .logo-img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; display: block; }
+  .logo .mark { width: 34px; height: 34px; border-radius: 9px; background: var(--amber); color: #1a1205; display: grid; place-items: center; font-weight: 700; font-size: 1rem; }
+  .nav-links { display: flex; gap: 34px; list-style: none; }
+  .nav-links a { font-family: var(--font-mono); font-size: .84rem; color: var(--muted); position: relative; transition: color .25s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a::after { content: ""; position: absolute; left: 0; bottom: -7px; width: 0; height: 2px; background: var(--amber); transition: width .3s; }
+  .nav-links a:hover::after { width: 100%; }
+  .menu-toggle { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; }
+  .menu-toggle span { width: 26px; height: 2px; background: var(--text); border-radius: 2px; }
+
+  /* Hero */
+  .hero { min-height: 92vh; display: flex; align-items: center; padding: 60px 0; }
+  .hero-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 56px; align-items: center; width: 100%; }
+  .hero-inner { display: flex; flex-direction: column; gap: 22px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 9px; width: fit-content;
+    background: var(--amber-soft); border: 1px solid var(--border-strong);
+    padding: 7px 16px; border-radius: 30px; font-family: var(--font-mono); font-size: .78rem; color: var(--amber);
+  }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; animation: pulse 1.8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+  .hero h1 { font-size: clamp(2.6rem, 8vw, 5rem); line-height: 1.04; font-weight: 700; letter-spacing: -1.5px; }
+  .hero h1 .name { color: var(--amber); }
+  .typing { font-family: var(--font-mono); font-size: clamp(1rem, 3vw, 1.35rem); color: var(--accent); min-height: 1.5em; font-weight: 500; }
+  .typing::after { content: "▋"; animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .hero p.lead { color: var(--muted); max-width: 640px; font-size: 1.05rem; }
+
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 9px; padding: 13px 26px; border-radius: 11px; font-family: var(--font-display); font-weight: 600; font-size: .92rem; cursor: pointer; transition: transform .25s, box-shadow .25s, background .25s, border-color .25s; }
+  .btn-primary { background: var(--amber); color: #1a1205; border: 1px solid var(--amber); }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(245,165,36,.3); }
+  .btn-ghost { border: 1px solid var(--border-strong); color: var(--text); background: transparent; }
+  .btn-ghost:hover { border-color: var(--amber); color: var(--amber); transform: translateY(-3px); }
+  .btn-sm { padding: 10px 18px; font-size: .82rem; border-radius: 10px; }
+
+  /* Avatar của bạn - HÌNH TRÒN */
+  .hero-avatar { display: flex; justify-content: center; }
+  .avatar-frame {
+    position: relative; width: 280px; height: 280px; border-radius: 50%;
+    padding: 5px; background: linear-gradient(135deg, var(--amber), #ffcf6b 45%, var(--accent) 100%);
+    animation: float 5s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-14px); } }
+  .avatar-frame::before {
+    content: ""; position: absolute; inset: -4px; border-radius: 50%; z-index: -1;
+    background: radial-gradient(circle, rgba(245,165,36,.35), transparent 70%); filter: blur(24px);
+  }
+  .avatar-frame .avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 50%;
+  }
+  .avatar-frame .avatar-fallback {
+    width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(135deg, #1c2029, #262b37);
+    display: grid; place-items: center; font-size: 4rem; font-weight: 700; color: var(--amber);
+  }
+  .avatar-tag {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(11,12,16,.9); border: 1px solid var(--border-strong); backdrop-filter: blur(6px);
+    font-family: var(--font-mono); font-size: .72rem; color: var(--accent);
+    padding: 6px 14px; border-radius: 20px; white-space: nowrap;
+  }
+
+  .stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-top: 56px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: center; }
+  .stat .num { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; color: var(--amber); }
+  .stat .label { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); }
+
+  /* Sections */
+  section { padding: 96px 0; }
+  .section-head { margin-bottom: 48px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .section-tag { font-family: var(--font-mono); color: var(--amber); font-size: .8rem; letter-spacing: 1px; }
+  .section-title { font-size: clamp(1.9rem, 5vw, 2.7rem); font-weight: 700; letter-spacing: -1px; margin-top: 8px; }
+
+  /* Projects - CAROUSEL KÉO NGANG */
+  .carousel-nav { display: flex; gap: 10px; }
+  .carousel-btn {
+    width: 44px; height: 44px; border-radius: 11px; border: 1px solid var(--border-strong);
+    background: var(--card); color: var(--text); font-size: 1.1rem; cursor: pointer;
+    display: grid; place-items: center; transition: .25s;
+  }
+  .carousel-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .carousel-btn:disabled { opacity: .3; cursor: not-allowed; border-color: var(--border); color: var(--muted); }
+
+  .carousel-track {
+    display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding-bottom: 18px; scroll-behavior: smooth;
+    -ms-overflow-style: none; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent;
+  }
+  .carousel-track::-webkit-scrollbar { height: 7px; }
+  .carousel-track::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 10px; }
+  .carousel-track::-webkit-scrollbar-track { background: transparent; }
+
+  .project-card {
+    flex: 0 0 360px; scroll-snap-align: start;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column;
+    transition: transform .3s, box-shadow .3s, border-color .3s, background .3s;
+  }
+  .project-card:hover { transform: translateY(-6px); border-color: var(--border-strong); background: var(--card-hover); box-shadow: 0 26px 54px rgba(0,0,0,.45); }
+  .project-thumb{height:220px;position:relative;overflow:hidden;background:#111;}
+  .project-preview{width:100%;height:100%;object-fit:cover;display:block;}
+  .project-logo{position:absolute;bottom:12px;left:12px;width:64px;height:64px;border-radius:16px;background:white;border:2px solid rgba(255,255,255,.2);object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,.4);}
+  .project-thumb::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 130%, rgba(245,165,36,.22), transparent 58%); }
+  .project-status { position: absolute; top: 16px; right: 16px; z-index: 2; font-family: var(--font-mono); background: rgba(11,12,16,.85); color: #34d399; font-size: .68rem; padding: 5px 12px; border-radius: 20px; border: 1px solid rgba(52,211,153,.4); }
+  .project-status.dev { color: var(--amber); border-color: rgba(245,165,36,.4); }
+  .project-body { padding: 26px; display: flex; flex-direction: column; flex: 1; }
+  .project-body h3 { font-size: 1.3rem; margin-bottom: 6px; }
+  .project-body .sub { font-family: var(--font-mono); color: var(--amber); font-size: .78rem; margin-bottom: 14px; }
+  .project-body p { color: var(--muted); font-size: .92rem; margin-bottom: 18px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .tags span { font-family: var(--font-mono); font-size: .72rem; background: var(--amber-soft); color: var(--amber); padding: 4px 11px; border-radius: 7px; }
+  .project-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: auto; }
+
+  .quote-box { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--amber); border-radius: var(--radius); padding: 38px; margin-top: 34px; font-size: 1.2rem; font-weight: 500; }
+  .quote-box span { color: var(--amber); }
+
+  /* Contact */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .contact-info p { color: var(--muted); margin-bottom: 26px; }
+  .contact-item { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .contact-item .ico { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--card); border: 1px solid var(--border); font-size: 1.2rem; }
+  .contact-item .meta small { font-family: var(--font-mono); color: var(--muted); display: block; font-size: .72rem; }
+  .contact-item .meta a:hover { color: var(--amber); }
+
+  .contact-form { display: flex; flex-direction: column; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 7px; }
+  .form-group label { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); }
+  .form-group input, .form-group textarea { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; color: var(--text); font-size: .95rem; font-family: var(--font-display); transition: border-color .25s, box-shadow .25s; }
+  .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
+  .form-msg { display: none; padding: 13px; border-radius: 10px; background: rgba(52,211,153,.1); color: #34d399; border: 1px solid rgba(52,211,153,.3); font-size: .9rem; }
+
+  footer { border-top: 1px solid var(--border); padding: 36px 0; text-align: center; color: var(--muted); }
+  .socials { display: flex; gap: 20px; justify-content: center; margin-bottom: 16px; }
+  .socials a { font-family: var(--font-mono); font-size: .84rem; transition: color .25s; }
+  .socials a:hover { color: var(--amber); }
+  footer p { font-family: var(--font-mono); font-size: .8rem; }
+
+  .reveal { opacity: 0; transform: translateY(36px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 980px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; text-align: left; }
+    .hero-avatar { order: -1; justify-content: flex-start; }
+    .avatar-frame { width: 200px; height: 200px; }
+  }
+  @media (max-width: 880px) {
+    .about-grid, .contact-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .menu-toggle { display: flex; }
+    .nav-links { position: absolute; top: 70px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--surface); max-height: 0; overflow: hidden; transition: max-height .35s ease; border-bottom: 1px solid var(--border); }
+    .nav-links.open { max-height: 320px; }
+    .nav-links li { width: 100%; }
+    .nav-links a { display: block; padding: 16px 24px; border-bottom: 1px solid var(--border); }
+    .nav-links a::after { display: none; }
+    .stats { grid-template-columns: repeat(2,1fr); }
+    .carousel-nav { display: none; }
+    .project-card { flex: 0 0 86%; }
+    section { padding: 68px 0; }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="#home" class="logo">
+        <img class="logo-img" src="/images/Xenos.png" alt="Xenos logo" />
+        XENOS
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <section id="home" class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-inner">
+          <span class="badge"><span class="dot"></span> AVAILABLE FOR COLLABORATION</span>
+          <h1>Hi, I'm <span class="name">Xenos</span></h1>
+          <div class="typing" id="typing"></div>
+          <p class="lead">Indie game developer specializing in mobile games with Unity. I build complete game systems that keep players engaged through progression, achievements, rewards, and satisfying gameplay loops.</p>
+          <div class="cta-row">
+            <a href="#projects" class="btn btn-primary">View My Games</a>
+            <a href="#contact" class="btn btn-ghost">Get In Touch</a>
+          </div>
+        </div>
+
+        <!-- AVATAR CỦA BẠN (hình tròn) -->
+        <div class="hero-avatar">
+          <div class="avatar-frame">
+            <img class="avatar-img" src="/images/CVC.png" alt="Xenos avatar" />
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="num">1</div><div class="label">GAMES PUBLISHED</div></div>
+        <div class="stat"><div class="num">1+</div><div class="label">YEARS EXPERIENCE</div></div>
+        <div class="stat"><div class="num">3</div><div class="label">ACTIVE PROJECTS</div></div>
+        <div class="stat"><div class="num">9+</div><div class="label">CORE SYSTEMS BUILT</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="container reveal">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Projects</h2>
+        </div>
+        <div class="carousel-nav">
+          <button class="carousel-btn" id="prevBtn" aria-label="Previous projects">‹</button>
+          <button class="carousel-btn" id="nextBtn" aria-label="Next projects">›</button>
+        </div>
+      </div>
+
+      <div class="carousel-track" id="track">
+        <article class="project-card">
+          <div class="project-thumb">
+              <img class="project-preview"
+                   src="/images/DeepSeaCreatures.jpg">
+
+              <img class="project-logo"
+                   src="/images/DeepSeaCreaturesIconApp.png"
+                   alt="Deep Sea Creatures Logo">
+
+              <span class="project-status">
+                  ● LIVE ON GOOGLE PLAY
+              </span>
+
+          </div>
+          <div class="project-body">
+            <h3>Deep Sea Creatures</h3>
+            <div class="sub">Collection & progression game</div>
+            <p>A fishing progression game where players collect creatures, unlock achievements, and build long-term progress through polished, satisfying gameplay loops.</p>
+            <div class="tags"><span>Unity</span><span>C#</span><span>URP</span><span>Save System</span></div>
+            <div class="project-actions">
+              <a href="https://play.google.com/store/apps/details?id=com.baopham.seacreatures" target="_blank" rel="noopener" class="btn btn-primary btn-sm">▶ Play Game</a>
+              <a href="https://www.youtube.com/watch?v=UtIHDKc9uQA" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">🎬 Watch Demo</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-thumb">
+              <img class="project-preview"
+                   src="/images/MergePlushies.jpg">
+
+              <img class="project-logo"
+                   src="/images/MergePlushiesIconApp.png"
+                   alt="MergePlushies Logo">
+
+              <span class="project-status dev">
+                  ● IN DEVELOPMENT
+              </span>
+
+          </div>
+          <div class="project-body">
+            <h3>Merge Plushies</h3>
+            <div class="sub">Casual merge game</div>
+            <p>A relaxing casual merge game focused on collection, progression, and satisfying merge mechanics for a wide mobile audience.</p>
+            <div class="tags"><span>Unity</span><span>C#</span><span>Casual</span></div>
+            <div class="project-actions">
+              <a href="https://baodevgame.itch.io/mergeplushies" target="_blank" rel="noopener" class="btn btn-primary btn-sm">▶ Play Game</a>
+              <a href="https://www.youtube.com/watch?v=3hXq9wUrNjk" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">🎬 Watch Demo</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-thumb">
+              <img class="project-preview"
+                   src="/images/StreamSiege.jpg">
+
+              <img class="project-logo"
+                   src="/images/StreamSiegeIconApp.png"
+                   alt="StreamSiege Logo">
+
+              <span class="project-status dev">
+                  ● IN DEVELOPMENT
+              </span>
+
+          </div>
+          <div class="project-body">
+            <h3>Stream Siege</h3>
+            <div class="sub">3D Top Down</div>
+            <p>Stream Siege is a top-down streaming game where viewers chat or donate to either help or sabotage the streamer's survival.</p>
+            <div class="tags"><span>Unity</span><span>C#</span></div>
+            <div class="project-actions">
+              <a href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm">▶ Play Game</a>
+              <a href="https://www.youtube.com/watch?v=4G7Bq-8X2iI" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">🎬 Watch Demo</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="quote-box reveal">
+        <p>"Great games are not built from complex features. They are built from <span>polished systems</span> that players enjoy every day."</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="container reveal">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Get In Touch</h2>
+        </div>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-info">
+          <p>Have a project in mind, a collaboration idea, or just want to talk games? My inbox is always open.</p>
+          <div class="contact-item">
+            <div class="ico">📧</div>
+            <div class="meta"><small>EMAIL</small><a href="mailto:baodevgame@gmail.com">baodevgame@gmail.com</a></div>
+          </div>
+          <div class="contact-item">
+            <div class="ico">🎮</div>
+            <div class="meta"><small>FOCUS</small><span>Mobile Game Development · Unity</span></div>
+          </div>
+          <div class="contact-item">
+            <div class="ico">🚀</div>
+            <div class="meta"><small>STATUS</small><span>Open to collaboration & freelance</span></div>
+          </div>
+        </div>
+        <form class="contact-form" id="contactForm">
+          <div class="form-msg" id="formMsg">✅ Thanks for reaching out! I'll get back to you soon.</div>
+          <div class="form-group"><label for="name">NAME</label><input type="text" id="name" placeholder="Your name" required /></div>
+          <div class="form-group"><label for="email">EMAIL</label><input type="email" id="email" placeholder="you@example.com" required /></div>
+          <div class="form-group"><label for="message">MESSAGE</label><textarea id="message" rows="5" placeholder="Tell me about your project..." required></textarea></div>
+          <button type="submit" class="btn btn-primary" style="justify-content:center;">Send Message →</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="socials">
+        <a href="#">GitHub</a><a href="#">Google Play</a><a href="#">LinkedIn</a><a href="#">itch.io</a>
+      </div>
+      <p>Coding The Future, One Game At A Time · © 2026 Xenos</p>
+    </div>
+  </footer>
+
+<script>
+  const phrases = [
+    "Published Mobile Game Developer",
+    "Unity Game Developer",
+    "Creator of Deep Sea Creatures",
+    "Building Games From Idea To Release",
+    "Passionate About Gameplay Programming"
+  ];
+  const typingEl = document.getElementById('typing');
+  let pi = 0, ci = 0, deleting = false;
+  function type() {
+    const current = phrases[pi];
+    typingEl.textContent = current.substring(0, ci);
+    if (!deleting && ci < current.length) { ci++; setTimeout(type, 70); }
+    else if (!deleting && ci === current.length) { deleting = true; setTimeout(type, 1600); }
+    else if (deleting && ci > 0) { ci--; setTimeout(type, 35); }
+    else { deleting = false; pi = (pi + 1) % phrases.length; setTimeout(type, 300); }
+  }
+  type();
+
+  const menuToggle = document.getElementById('menuToggle');
+  const navLinks = document.getElementById('navLinks');
+  menuToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(l => l.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  // Carousel kéo trái/phải
+  const track = document.getElementById('track');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  function scrollAmount() {
+    const card = track.querySelector('.project-card');
+    const gap = 24;
+    return card ? card.offsetWidth + gap : 360;
+  }
+  function updateBtns() {
+    prevBtn.disabled = track.scrollLeft <= 4;
+    nextBtn.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+  }
+  prevBtn.addEventListener('click', () => track.scrollBy({ left: -scrollAmount(), behavior: 'smooth' }));
+  nextBtn.addEventListener('click', () => track.scrollBy({ left: scrollAmount(), behavior: 'smooth' }));
+  track.addEventListener('scroll', updateBtns);
+  window.addEventListener('resize', updateBtns);
+  updateBtns();
+
+  // Kéo bằng chuột (drag to scroll) trên desktop
+  let isDown = false, startX, startScroll;
+  track.addEventListener('mousedown', (e) => { isDown = true; track.style.cursor = 'grabbing'; startX = e.pageX; startScroll = track.scrollLeft; });
+  window.addEventListener('mouseup', () => { isDown = false; track.style.cursor = ''; });
+  track.addEventListener('mousemove', (e) => { if (!isDown) return; e.preventDefault(); track.scrollLeft = startScroll - (e.pageX - startX); });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        entry.target.querySelectorAll('.bar span').forEach(s => s.style.width = s.dataset.w);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  const form = document.getElementById('contactForm');
+  const formMsg = document.getElementById('formMsg');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    formMsg.style.display = 'block';
+    form.reset();
+    setTimeout(() => formMsg.style.display = 'none', 4500);
+  });
+</script>
+</body>
+</html>
